@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Center</title>
+    <link rel="stylesheet" href="Login.css">
+</head>
+<body>
+    <div class="Container">
+        <h1>Login</h1>
+        <form action="Site.html" method="get">
+            <div class="Input">
+                <input type="text" required>
+                <label>Username</label>
+            </div>
+
+            <div class="Input password-container">
+                <input type="password" id="password" required />
+                <label>Password</label>
+                <svg class="toggle-password" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" onclick="togglePassword()" aria-hidden="true">
+                    <path d="M12 5c-7 0-11 7-11 7s4 7 11 7 11-7 11-7-4-7-11-7zm0 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+                    <circle cx="12" cy="12" r="2.5" />
+                </svg>
+            </div>
+
+            <div class="Forgot">
+                <label><input type="checkbox"> Remember me</label>
+                <a href="Forgot.html">Forgot Password?</a>
+            </div>
+
+            <button type="submit" class="Login-btn">Login</button>
+            <div class="register-link">
+                <p>Don't have an account? <a href="Registration.html">Register</a></p>
+            </div>
+        </form>
+    </div>
+    <script>
+        function togglePassword() {
+            const passwordInput = document.getElementById("password");
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+            } else {
+                passwordInput.type = "password";
+            }
+        }
+    </script>
+</body>
+</html>

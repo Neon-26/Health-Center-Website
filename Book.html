@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Book Appointment</title>
+    <link rel="stylesheet" href="Book.css" />
+</head>
+<body>
+    <div class="Appoint">
+        <h2>Book an Appointment</h2>
+        <form id="appointmentForm" novalidate>
+            <div class="NameGroup">
+                <div class="Input name-input">
+                    <input type="text" id="firstName" name="firstName" required />
+                    <label for="firstName">First Name</label>
+                </div>
+
+                <div class="Input name-input">
+                    <input type="text" id="middleName" name="middleName" />
+                    <label for="middleName">Middle Name (optional)</label>
+                </div>
+
+                <div class="Input name-input">
+                    <input type="text" id="lastName" name="lastName" required />
+                    <label for="lastName">Last Name</label>
+                </div>
+            </div>
+
+            <div class="Input">
+                <input type="email" id="email" name="email" required />
+                <label for="email">Email Address</label>
+            </div>
+
+            <div class="Input">
+                <input type="tel" id="phone" name="phone" required />
+                <label for="phone">Phone Number</label>
+            </div>
+
+            <div class="Input">
+                <select id="service" name="service" required>
+                    <option value="" disabled selected></option>
+                    <option value="general_consultation">General Consultation</option>
+                    <option value="immunization">Immunization</option>
+                    <option value="health_checkup">Health Check-up</option>
+                    <option value="specialized_care">Specialized Care</option>
+                </select>
+                <label for="service">Select Service</label>
+            </div>
+
+            <div class="Input">
+                <input type="date" id="date" name="date" required />
+                <label for="date"></label>
+            </div>
+
+            <div class="Input">
+                <select id="time" name="time" required>
+                    <option value="" disabled selected></option>
+                    <option value="7-9">7:00 AM – 9:00 AM</option>
+                    <option value="10-12">10:00 AM – 12:00 PM</option>
+                    <option value="1-2">1:00 PM – 2:00 PM</option>
+                    <option value="3-5">3:00 PM – 5:00 PM</option>
+                </select>
+                <label for="time">Select Time</label>
+            </div>
+
+            <div class="Input">
+                <textarea id="notes" name="notes" rows="4"></textarea>
+                <label for="notes">Additional Notes (optional)</label>
+            </div>
+
+            <button type="submit" class="Submit-btn">Submit Appointment</button>
+        </form>
+
+        <div class="success-message" id="successMessage"></div>
+
+    </div>
+    
+    <div id="popupOverlay" class="hidden"></div>
+    <div id="popupMessage" class="popup hidden">
+        <p id="popupText"></p>
+        <button id="closePopup">Close</button>
+    </div>
+
+<script>
+    const dateInput = document.getElementById('date');
+    const timeSelect = document.getElementById('time');
+    const today = new Date().toISOString().split('T')[0];
+    dateInput.setAttribute('min', today);
+    const form = document.getElementById('appointmentForm');
+    const successMessage = document.getElementById('successMessage');
+    const popup = document.getElementById('popupMessage');
+    const popupText = document.getElementById('popupText');
+    const popupOverlay = document.getElementById('popupOverlay');
+    const closePopupBtn = document.getElementById('closePopup');
+
+    const appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+
+    const inputs = form.querySelectorAll('input, select, textarea');
+    inputs.forEach(input => {
+        if (input.value) {
+            input.classList.add('filled');
+        }
+
+        input.addEventListener('input', () => {
+            if (input.value) {
+                input.classList.add('filled');
+            } else {
+                input.classList.remove('filled');
+            }
+        });
+    });
+
+    function updateAvailableTimeSlots(selectedDate) {
+
+        const bookedTimes = appointments
+            .filter(app => app.date === selectedDate)
+            .map(app => app.time);
+
+        Array.from(timeSelect.options).forEach(option => {
+            if (option.value === "") return; 
+            option.disabled = false;
+            option.style.color = ''; 
+        });
+
+        bookedTimes.forEach(time => {
+            const option = timeSelect.querySelector(`option[value="${time}"]`);
+            if (option) {
+                option.disabled = true;
+                option.style.color = 'gray';
+            }
+        });
+
+        if (timeSelect.value && timeSelect.options[timeSelect.selectedIndex].disabled) {
+            timeSelect.value = "";
+        }
+    }
+
+    dateInput.addEventListener('change', () => {
+        if (dateInput.value) {
+            updateAvailableTimeSlots(dateInput.value);
+        } else {
+
+            Array.from(timeSelect.options).forEach(option => {
+                option.disabled = false;
+                option.style.color = '';
+            });
+        }
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        successMessage.textContent = '';
+        successMessage.style.color = '';
+
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
+        const formData = {
+            firstName: form.firstName.value.trim(),
+            middleName: form.middleName.value.trim(),
+            lastName: form.lastName.value.trim(),
+            email: form.email.value.trim(),
+            phone: form.phone.value.trim(),
+            service: form.service.value,
+            date: form.date.value,
+            time: form.time.value,
+            notes: form.notes.value.trim()
+        };
+
+        const conflict = appointments.some(app => 
+            app.date === formData.date && 
+            app.time === formData.time && 
+            app.phone === formData.phone
+        );
+        if (conflict) {
+            successMessage.textContent = 'You already have an appointment booked on this date and time.';
+            successMessage.style.color = 'red';
+            return;
+        }
+
+        appointments.push(formData);
+        localStorage.setItem('appointments', JSON.stringify(appointments));
+
+        form.reset();
+        inputs.forEach(input => input.classList.remove('filled'));
+
+        popupText.textContent = `Appointment successfully submitted! A reminder SMS will be sent 24 hours before ${formData.date} at ${formData.time}.`;
+        popup.classList.remove('hidden');
+        popupOverlay.classList.remove('hidden');
+
+        form.querySelector('button[type="submit"]').disabled = true;
+    });
+
+    closePopupBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        popup.classList.add('hidden');
+        popupOverlay.classList.add('hidden');
+        window.location.href = 'Site.html';
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Health Center</title>
+    <link rel="stylesheet" href="Site.css" />
+</head>
+<body>
+    <div class="Top">
+        <img src="Logo.png" alt="Health Logo" />
+        <h1>Health Center</h1>
+    </div>
+
+    <div>
+        <h2>Welcome to Health Center</h2>
+        <p>
+            A place where your health comes first, where care is kind and support is always close
+        </p>
+        <button type="submit" class="Bok" onclick="location.href='Book.html'">Book Appointment Now</button>
+    </div>
+
+    <div class="Profile">
+        <label>User</label>
+        <img src="Person.png" alt="Person" width="45" />
+    </div>
+
+    <section class="Middle">
+        <div class="Update">
+            <h3>Quick Update</h3>
+            <h4>Easily check for appointment updates and changes via our dashboard.</h4>
+        </div>
+        <div id="dashboard">
+            <h3>Daily Schedule Summary</h3>
+            <table id="scheduleTable">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient Name</th>
+                        <th>Service</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="3" style="text-align:center;">No appointments yet.</td></tr>
+                </tbody>
+            </table>
+
+            <h3>Daily Appointment Report</h3>
+            <table id="reportTable">
+                <thead>
+                    <tr>
+                        <th>Service Type</th>
+                        <th>Total Appointments</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td colspan="2" style="text-align:center;">No data yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <footer class="Bottom">
+            <h5>About Us</h5>
+            <h4>Our Health Center is dedicated to providing accessible, affordable, and high-quality healthcare services to the community. We focus on preventive care, treatment, and promoting healthy lifestyles.</h4>
+        </div>
+    </footer>
+    <script>
+        let appointments = JSON.parse(localStorage.getItem('appointments')) || [];
+
+        const scheduleTbody = document.querySelector('#scheduleTable tbody');
+        const reportTbody = document.querySelector('#reportTable tbody');
+
+        function updateDashboard() {
+            scheduleTbody.innerHTML = '';
+            if (appointments.length === 0) {
+                scheduleTbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No appointments yet.</td></tr>`;
+            } else {
+                appointments.forEach(app => {
+                    const tr = document.createElement('tr');
+                    const dateTd = document.createElement('td');
+                    dateTd.textContent = app.date;
+                    const nameTd = document.createElement('td');
+                    nameTd.textContent = `${app.firstName} ${app.lastName}`;
+                    const serviceTd = document.createElement('td');
+                    serviceTd.textContent = serviceLabel(app.service);
+                    tr.appendChild(dateTd);
+                    tr.appendChild(nameTd);
+                    tr.appendChild(serviceTd);
+                    scheduleTbody.appendChild(tr);
+                });
+            }
+
+            reportTbody.innerHTML = '';
+            if (appointments.length === 0) {
+                reportTbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">No data yet.</td></tr>`;
+            } else {
+                const counts = {};
+                appointments.forEach(app => {
+                    counts[app.service] = (counts[app.service] || 0) + 1;
+                });
+                for (const [service, count] of Object.entries(counts)) {
+                    const tr = document.createElement('tr');
+                    const serviceTd = document.createElement('td');
+                    serviceTd.textContent = serviceLabel(service);
+                    const countTd = document.createElement('td');
+                    countTd.textContent = count;
+                    tr.appendChild(serviceTd);
+                    tr.appendChild(countTd);
+                    reportTbody.appendChild(tr);
+                }
+            }
+        }
+
+        function serviceLabel(value) {
+            switch (value) {
+                case 'general_consultation': return 'General Consultation';
+                case 'immunization': return 'Immunization';
+                case 'health_checkup': return 'Health Check-up';
+                case 'specialized_care': return 'Specialized Care';
+                default: return value;
+            }
+        }
+
+        function appendRowToScheduleTable(newApp) {
+
+            if (scheduleTbody.children.length === 1 && scheduleTbody.children[0].children[0].colSpan === 3) {
+                scheduleTbody.innerHTML = '';
+            }
+
+            const tr = document.createElement('tr');
+
+            const dateTd = document.createElement('td');
+            dateTd.textContent = newApp.date;
+
+            const nameTd = document.createElement('td');
+            nameTd.textContent = `${newApp.firstName} ${newApp.lastName}`;
+
+            const serviceTd = document.createElement('td');
+            serviceTd.textContent = serviceLabel(newApp.service);
+
+            tr.appendChild(dateTd);
+            tr.appendChild(nameTd);
+            tr.appendChild(serviceTd);
+
+            scheduleTbody.appendChild(tr);
+        }
+
+        updateDashboard();
+    </script>
+</body>
+</html>
